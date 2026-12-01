@@ -44,7 +44,7 @@ export async function ensureDatabase() {
       await db.unsafe("CREATE INDEX IF NOT EXISTS vocabulary_category_idx ON vocabulary(category)");
       await db.unsafe("CREATE INDEX IF NOT EXISTS vocabulary_created_at_idx ON vocabulary(created_at DESC)");
 
-      const starterCategories = ["Cybersecurity", "SOC", "Networking", "Linux", "Threat Intelligence", "SIEM", "EDR", "General"];
+      const starterCategories = ["Cybersecurity", "SOC", "Networking", "Network Security", "Linux", "Windows", "Active Directory", "Threat Intelligence", "SIEM", "EDR", "Incident Response", "Digital Forensics", "Malware Analysis", "Vulnerability Management", "Penetration Testing", "Cloud Security", "Identity & Access Management", "Cryptography", "Web Security", "Threat Hunting", "Scripting & Automation", "Security Tools", "General"];
       for (const name of starterCategories) {
         await db.unsafe("INSERT INTO categories(name) VALUES ($1) ON CONFLICT (name) DO NOTHING", [name]);
       }
