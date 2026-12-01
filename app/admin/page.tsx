@@ -90,8 +90,8 @@ function normalizeHeader(value: string) {
 }
 
 function parsePastedRows(input: string): ParsedRow[] {
-  return input.split(/\\r?\\n/).map((line) => line.trim()).filter(Boolean).map((line) => {
-    const delimiter = line.includes("|") ? "|" : line.includes("\\t") ? "\\t" : line.includes(" = ") ? " = " : "=";
+  return input.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line) => {
+    const delimiter = line.includes("|") ? "|" : line.includes("\t") ? "\\t" : line.includes(" = ") ? " = " : "=";
     const parts = line.split(delimiter).map((part) => part.trim());
     return {
       term: parts[0] || "",
@@ -300,7 +300,7 @@ export default function AdminPage() {
     const csv = Papa.unparse(allTerms.map(({ term: english, translation: arabic, category: group, note: notes, example: sample }) => ({
       term: english, translation: arabic, category: group, note: notes || "", example: sample || ""
     })));
-    const blob = new Blob(["\\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
