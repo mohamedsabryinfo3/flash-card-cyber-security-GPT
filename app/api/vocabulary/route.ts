@@ -21,8 +21,15 @@ export async function GET(request: NextRequest) {
     const ids = (params.get("ids") || "").split(",").filter((id) => uuidPattern.test(id)).slice(0, 500);
 
     if (onlyFavorites && ids.length === 0) {
-      const categories = await db.unsafe("SELECT name FROM categories ORDER BY name ASC");
-      return NextResponse.json({ items: [], total: 0, categories: categories.map((row) => row.name) });
+      const categories = await db.unsafe("SELECT DISTINCT category AS name FROM vocabulary ORDER BY category ASC");
+      const allCategories = await db.unsafe(
+        "SELECT name FROM (SELECT name FROM categories UNION SELECT DISTINCT category AS name FROM vocabulary) available ORDER BY name ASC"
+      );
+      return NextResponse.json({
+        items: [], total: 0,
+        categories: categories.map((row) => row.name),
+        allCategories: allCategories.map((row) => row.name),
+      });
     }
 
     const clauses: string[] = [];
@@ -48,11 +55,15 @@ export async function GET(request: NextRequest) {
       " OFFSET $" + (values.length + 2),
       [...values, pageSize, page * pageSize] as any[]
     );
-    const categories = await db.unsafe("SELECT name FROM categories ORDER BY name ASC");
+    const categories = await db.unsafe("SELECT DISTINCT category AS name FROM vocabulary ORDER BY category ASC");
+    const allCategories = await db.unsafe(
+      "SELECT name FROM (SELECT name FROM categories UNION SELECT DISTINCT category AS name FROM vocabulary) available ORDER BY name ASC"
+    );
     return NextResponse.json({
       items: rows,
       total: Number(countRows[0]?.count || 0),
       categories: categories.map((row) => row.name),
+      allCategories: allCategories.map((row) => row.name),
     });
   } catch (error) {
     console.error("GET /api/vocabulary failed", error);
