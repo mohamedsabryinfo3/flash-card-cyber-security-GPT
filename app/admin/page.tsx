@@ -91,7 +91,7 @@ function normalizeHeader(value: string) {
 
 function parsePastedRows(input: string): ParsedRow[] {
   return input.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line) => {
-    const delimiter = line.includes("|") ? "|" : line.includes("\t") ? "\\t" : line.includes(" = ") ? " = " : "=";
+    const delimiter = line.includes("|") ? "|" : line.includes("\t") ? "\t" : line.includes(" = ") ? " = " : "=";
     const parts = line.split(delimiter).map((part) => part.trim());
     return {
       term: parts[0] || "",
