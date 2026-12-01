@@ -19,7 +19,7 @@ const labels = {
     title: "إدارة قاموس الأمن السيبراني",
     back: "العودة إلى القاموس", restricted: "دخول مقيّد", heading: "لوحة الإدارة",
     loginIntro: "سجّل الدخول بحساب المدير لإدارة قاموس المصطلحات.",
-    email: "البريد الإلكتروني", password: "كلمة المرور", login: "تسجيل الدخول",
+    email: "اسم المستخدم", password: "كلمة المرور", login: "تسجيل الدخول",
     loggingIn: "جارٍ تسجيل الدخول...", loginFoot: "بيانات دخول المدير مضبوطة في إعدادات بيئة Vercel.",
     management: "إدارة المحتوى", pageTitle: "إدارة المصطلحات",
     pageIntro: "أضف الكلمات أو استوردها، وعدّل المحتوى واحفظ نسخة احتياطية.",
@@ -53,7 +53,7 @@ const labels = {
     title: "Cybersecurity Vocabulary Admin",
     back: "Back to vocabulary", restricted: "RESTRICTED ACCESS", heading: "Admin dashboard",
     loginIntro: "Sign in with the administrator account to manage vocabulary.",
-    email: "Email address", password: "Password", login: "Sign in",
+    email: "Username", password: "Password", login: "Sign in",
     loggingIn: "Signing in...", loginFoot: "Administrator credentials are configured in Vercel Environment Variables.",
     management: "CONTENT MANAGEMENT", pageTitle: "Vocabulary management",
     pageIntro: "Add terms, import batches, edit content, and export a backup.",
@@ -348,7 +348,7 @@ export default function AdminPage() {
         <div className="eyebrow">{t.restricted}</div>
         <h1>{t.heading}</h1>
         <p>{t.loginIntro}</p>
-        <label>{t.email}<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="admin@example.com" required autoComplete="username" /></label>
+        <label>{t.email}<input type="text" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="admin" required autoComplete="username" /></label>
         <label>{t.password}<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="••••••••••" required autoComplete="current-password" /></label>
         {message && <div className={`form-message ${messageType}`}>{message}</div>}
         <button className="primary-button full-button" disabled={busy}><LogIn size={17} /> {busy ? t.loggingIn : t.login}</button>
