@@ -25,7 +25,7 @@ const labels = {
     pageIntro: "أضف الكلمات أو استوردها، وعدّل المحتوى واحفظ نسخة احتياطية.",
     saved: "مصطلح محفوظ", addTerm: "إضافة مصطلح جديد", editTerm: "تعديل المصطلح",
     englishTerm: "المصطلح بالإنجليزية", arabicTranslation: "الترجمة العربية",
-    category: "التصنيف", note: "ملاحظة إضافية", optional: "اختياري",
+    category: "التصنيف", selectCategory: "اختر التصنيف", note: "ملاحظة إضافية", optional: "اختياري",
     notePlaceholder: "شرح مختصر أو توضيح للمصطلح...", example: "مثال بالإنجليزية",
     examplePlaceholder: "Example usage...", saveChanges: "حفظ التعديلات",
     addToLibrary: "إضافة إلى المكتبة", saving: "جارٍ الحفظ...", cancel: "إلغاء",
@@ -59,7 +59,7 @@ const labels = {
     pageIntro: "Add terms, import batches, edit content, and export a backup.",
     saved: "saved terms", addTerm: "Add a new term", editTerm: "Edit term",
     englishTerm: "English term", arabicTranslation: "Arabic translation",
-    category: "Category", note: "Additional note", optional: "Optional",
+    category: "Category", selectCategory: "Select a category", note: "Additional note", optional: "Optional",
     notePlaceholder: "A short explanation or clarification...", example: "English example",
     examplePlaceholder: "Example usage...", saveChanges: "Save changes",
     addToLibrary: "Add to library", saving: "Saving...", cancel: "Cancel",
@@ -376,7 +376,7 @@ export default function AdminPage() {
           <form onSubmit={saveSingle} className="admin-form">
             <label>{t.englishTerm}<input value={term} onChange={(event) => setTerm(event.target.value)} placeholder="e.g. Threat Intelligence" dir="ltr" required /></label>
             <label>{t.arabicTranslation}<input value={translation} onChange={(event) => setTranslation(event.target.value)} placeholder="مثال: استخبارات التهديدات" dir="rtl" required /></label>
-            <label>{t.category}<input list="known-categories" value={category} onChange={(event) => setCategory(event.target.value)} placeholder="SOC / Networking / Linux ..." required /><datalist id="known-categories">{categories.map((item) => <option key={item} value={item} />)}</datalist></label>
+            <label>{t.category}<select className="category-select" value={category} onChange={(event) => setCategory(event.target.value)} required><option value="" disabled>{t.selectCategory}</option>{categories.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
             <label>{t.note} <span className="optional">{t.optional}</span><textarea value={note} onChange={(event) => setNote(event.target.value)} placeholder={t.notePlaceholder} rows={2} /></label>
             <label>{t.example} <span className="optional">{t.optional}</span><input value={example} onChange={(event) => setExample(event.target.value)} placeholder={t.examplePlaceholder} dir="ltr" /></label>
             <div className="form-actions"><button className="primary-button" disabled={busy}><Save size={16} /> {busy ? t.saving : editingId ? t.saveChanges : t.addToLibrary}</button>{editingId && <button type="button" className="secondary-button" onClick={cancelEdit}>{t.cancel}</button>}</div>
