@@ -1,0 +1,4 @@
+term,translation,category,note,example
+Threat,تهديد,Cybersecurity,Potential source of harm,This alert indicates a possible threat.
+Vulnerability,ثغرة أمنية,Cybersecurity,A weakness that may be exploited,
+Incident Response,الاستجابة للحوادث,SOC,Steps for handling a security incident,
