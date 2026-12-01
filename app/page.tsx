@@ -11,7 +11,7 @@ import {
 import type { VocabularyTerm } from "@/lib/types";
 
 type Locale = "ar" | "en";
-const PAGE_SIZE = 24;
+const PAGE_SIZE = 36;
 const FAVORITES_KEY = "cyber-vocabulary-favorites-v1";
 const LANGUAGE_KEY = "cyber-vocabulary-language";
 
