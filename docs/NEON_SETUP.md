@@ -1,3 +1,10 @@
-# Neon PostgreSQL setup
+# Neon environment setup
 
-The application uses a server-side `DATABASE_URL` connection string. Keep it in the Vercel Environment Variables for Production, Preview, and Development. Never prefix it with `NEXT_PUBLIC_`, commit it to Git, or expose it to browser code.
+1. In Neon, open the project and select **Connect**.
+2. Copy the pooled PostgreSQL connection string.
+3. In Vercel, open the project settings and add it as `DATABASE_URL` for Production, Preview, and Development.
+4. Add `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `SESSION_SECRET` as server-only environment variables.
+5. Redeploy the Vercel project.
+6. Open `/api/health`. Its first request initializes the database schema and seed categories/terms.
+
+Never expose `DATABASE_URL` with a `NEXT_PUBLIC_` prefix and never commit credentials to Git.
