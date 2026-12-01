@@ -31,3 +31,22 @@
 .site-shell[dir="ltr"] .footer-brand{direction:ltr}
 .site-shell[dir="ltr"] .hero-stats{direction:ltr}
 @media(max-width:650px){.language-switch{height:33px;min-width:43px;padding:0 8px;font-size:10px}.header-nav{gap:8px}}
+
+.admin-page-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.admin-top-actions{display:flex;align-items:center;gap:12px}
+.admin-shell[dir="ltr"]{direction:ltr;font-family:var(--latin)}
+.admin-shell[dir="ltr"] .admin-login-card{text-align:left}
+.admin-shell[dir="ltr"] .admin-login-card label,.admin-shell[dir="ltr"] .admin-form label{text-align:left}
+.admin-shell[dir="ltr"] .terms-table{direction:ltr;text-align:left}
+.admin-shell[dir="ltr"] .terms-table .english-cell{text-align:left}
+.admin-shell[dir="ltr"] .admin-search{direction:ltr}
+.admin-shell[dir="ltr"] .admin-heading{direction:ltr}
+.admin-shell[dir="ltr"] .admin-total{align-items:flex-end}
+.admin-shell[dir="ltr"] .admin-topbar,.admin-shell[dir="ltr"] .admin-user{direction:ltr}
+.admin-shell[dir="ltr"] .admin-user button{margin-left:5px;margin-right:0}
+.admin-shell[dir="ltr"] .admin-security-note{direction:ltr}
+.admin-shell[dir="ltr"] .format-sample,.admin-shell[dir="ltr"] .bulk-textarea{font-family:var(--latin)}
+.admin-shell[dir="ltr"] .terms-heading{direction:ltr}
+.admin-shell[dir="ltr"] .back-home{direction:ltr}
+.admin-shell[dir="ltr"] .admin-panel{text-align:left}
+@media(max-width:650px){.admin-top-actions{gap:7px}.admin-page-actions .back-home{margin:7px 0 18px}}
