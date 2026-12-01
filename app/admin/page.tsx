@@ -86,7 +86,7 @@ const labels = {
 } as const;
 
 function normalizeHeader(value: string) {
-  return value.trim().toLowerCase().replace(/[\\s_-]+/g, "");
+  return value.trim().toLowerCase().replace(/[\s_-]+/g, "");
 }
 
 function parsePastedRows(input: string): ParsedRow[] {
