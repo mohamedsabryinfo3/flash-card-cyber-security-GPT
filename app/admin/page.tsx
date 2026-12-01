@@ -85,6 +85,32 @@ const labels = {
   }
 } as const;
 
+const categoryLabels: Record<string, { ar: string; en: string }> = {
+  Cybersecurity: { ar: "الأمن السيبراني", en: "Cybersecurity" },
+  SOC: { ar: "مركز العمليات الأمنية", en: "SOC" },
+  Networking: { ar: "الشبكات", en: "Networking" },
+  "Network Security": { ar: "أمن الشبكات", en: "Network Security" },
+  Linux: { ar: "لينكس", en: "Linux" },
+  Windows: { ar: "ويندوز", en: "Windows" },
+  "Active Directory": { ar: "الدليل النشط", en: "Active Directory" },
+  "Threat Intelligence": { ar: "استخبارات التهديدات", en: "Threat Intelligence" },
+  SIEM: { ar: "إدارة معلومات وأحداث الأمن", en: "SIEM" },
+  EDR: { ar: "كشف واستجابة الأجهزة", en: "EDR" },
+  "Incident Response": { ar: "الاستجابة للحوادث", en: "Incident Response" },
+  "Digital Forensics": { ar: "الأدلة الجنائية الرقمية", en: "Digital Forensics" },
+  "Malware Analysis": { ar: "تحليل البرمجيات الخبيثة", en: "Malware Analysis" },
+  "Vulnerability Management": { ar: "إدارة الثغرات", en: "Vulnerability Management" },
+  "Penetration Testing": { ar: "اختبار الاختراق", en: "Penetration Testing" },
+  "Cloud Security": { ar: "أمن الحوسبة السحابية", en: "Cloud Security" },
+  "Identity & Access Management": { ar: "إدارة الهوية والوصول", en: "Identity & Access Management" },
+  Cryptography: { ar: "علم التشفير", en: "Cryptography" },
+  "Web Security": { ar: "أمن تطبيقات الويب", en: "Web Security" },
+  "Threat Hunting": { ar: "البحث الاستباقي عن التهديدات", en: "Threat Hunting" },
+  "Scripting & Automation": { ar: "البرمجة النصية والأتمتة", en: "Scripting & Automation" },
+  "Security Tools": { ar: "أدوات الأمن السيبراني", en: "Security Tools" },
+  General: { ar: "عام", en: "General" },
+};
+
 function normalizeHeader(value: string) {
   return value.trim().toLowerCase().replace(/[\s_-]+/g, "");
 }
@@ -177,7 +203,7 @@ export default function AdminPage() {
       const payload = await readResponse(await fetch(`/api/vocabulary?${params}`, { cache: "no-store" }));
       collected.push(...(payload.items as VocabularyTerm[]));
       if (collected.length >= Number(payload.total || 0) || payload.items.length < 1000) {
-        setCategories(payload.categories || []);
+        setCategories(payload.allCategories || payload.categories || []);
         break;
       }
       page += 1;
@@ -376,7 +402,7 @@ export default function AdminPage() {
           <form onSubmit={saveSingle} className="admin-form">
             <label>{t.englishTerm}<input value={term} onChange={(event) => setTerm(event.target.value)} placeholder="e.g. Threat Intelligence" dir="ltr" required /></label>
             <label>{t.arabicTranslation}<input value={translation} onChange={(event) => setTranslation(event.target.value)} placeholder="مثال: استخبارات التهديدات" dir="rtl" required /></label>
-            <label>{t.category}<select className="category-select" value={category} onChange={(event) => setCategory(event.target.value)} required><option value="" disabled>{t.selectCategory}</option>{categories.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
+            <label>{t.category}<select className="category-select" value={category} onChange={(event) => setCategory(event.target.value)} required><option value="" disabled>{t.selectCategory}</option>{categories.map((item) => <option key={item} value={item}>{categoryLabels[item]?.[locale] || item}</option>)}</select></label>
             <label>{t.note} <span className="optional">{t.optional}</span><textarea value={note} onChange={(event) => setNote(event.target.value)} placeholder={t.notePlaceholder} rows={2} /></label>
             <label>{t.example} <span className="optional">{t.optional}</span><input value={example} onChange={(event) => setExample(event.target.value)} placeholder={t.examplePlaceholder} dir="ltr" /></label>
             <div className="form-actions"><button className="primary-button" disabled={busy}><Save size={16} /> {busy ? t.saving : editingId ? t.saveChanges : t.addToLibrary}</button>{editingId && <button type="button" className="secondary-button" onClick={cancelEdit}>{t.cancel}</button>}</div>
@@ -397,7 +423,7 @@ export default function AdminPage() {
         <div className="panel-heading terms-heading"><div><span className="panel-icon"><Users size={18} /></span><h2>{t.terms}</h2><span className="count-chip">{allTerms.length}</span></div><button className="secondary-button export-button" onClick={exportCsv} disabled={!allTerms.length}><Download size={16} /> {t.exportCsv}</button></div>
         <label className="admin-search"><span className="search-lens">⌕</span><input value={filter} onChange={(event) => setFilter(event.target.value)} placeholder={t.search} /></label>
         <div className="terms-table-wrap"><table className="terms-table"><thead><tr><th>{t.englishHeader}</th><th>{t.translationHeader}</th><th>{t.category}</th><th>{t.actions}</th></tr></thead><tbody>
-          {filtered.map((item) => <tr key={item.id}><td dir="ltr" className="english-cell">{item.term}</td><td>{item.translation}</td><td><span className="table-category">{item.category}</span></td><td><div className="row-actions"><button onClick={() => startEdit(item)} title={isEnglish ? "Edit" : "تعديل"}><Save size={15} /></button><button className="delete-action" onClick={() => void removeTerm(item.id)} title={isEnglish ? "Delete" : "حذف"}><Trash2 size={15} /></button></div></td></tr>)}
+          {filtered.map((item) => <tr key={item.id}><td dir="ltr" className="english-cell">{item.term}</td><td>{item.translation}</td><td><span className="table-category">{categoryLabels[item.category]?.[locale] || item.category}</span></td><td><div className="row-actions"><button onClick={() => startEdit(item)} title={isEnglish ? "Edit" : "تعديل"}><Save size={15} /></button><button className="delete-action" onClick={() => void removeTerm(item.id)} title={isEnglish ? "Delete" : "حذف"}><Trash2 size={15} /></button></div></td></tr>)}
           {!filtered.length && <tr><td colSpan={4} className="empty-table">{t.noResults}</td></tr>}
         </tbody></table></div>
         {allTerms.length > 200 && <p className="table-limit">{t.tableLimit}</p>}
