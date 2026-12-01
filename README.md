@@ -1,74 +1,81 @@
 # Cyber Vocabulary
 
-An Arabic-first, responsive cybersecurity vocabulary flashcard website built with Next.js and Supabase.
+A bilingual Arabic/English cybersecurity vocabulary flashcard app built with Next.js, Neon PostgreSQL, and Vercel.
 
 ## Features
 
-- Responsive 3D flashcards (tap/click to flip).
-- English pronunciation on desktop hover, plus always-available audio buttons. Mobile users use the audio button.
-- Search in English and Arabic, category filters, pagination, randomized page order, and locally saved favorites.
-- Protected admin dashboard with single-term entry, editing, deletion, pasted bulk import, CSV import, and CSV backup export.
-- Supabase PostgreSQL persistence with Row Level Security (RLS). Visitors can read; only allow-listed admin accounts can write.
-- Duplicate terms are ignored during bulk import (case-insensitive, trimmed English term).
+- Responsive 3D flashcards with English pronunciation on desktop hover and an audio button on every device.
+- Arabic and English interface toggle. The selected language is saved locally, page direction switches between RTL and LTR, and the browser tab title follows the selected language.
+- Arabic translation remains the meaning shown on the reverse side of every vocabulary card in both interface languages.
+- Search in English and Arabic, category filters, pagination, random ordering, and browser-local favorites.
+- Admin dashboard with a signed HTTP-only session, single-term entry, edit/delete, pasted bulk import, CSV import, and CSV export.
+- Neon PostgreSQL persistence. The application creates its tables and inserts starter terms automatically on the first successful API request.
+- Duplicate English terms are ignored. Bulk requests are processed in batches.
 
 ## Stack
 
 - Next.js 16 / React 19
-- Supabase PostgreSQL + Auth + RLS
-- Browser Web Speech API for pronunciation
+- Neon PostgreSQL via `postgres` (server-side only)
+- HMAC-signed admin session stored in an HTTP-only cookie
+- Browser Web Speech API for English pronunciation
 
-## 1. Create the Supabase database
+## 1. Configure Vercel Environment Variables
 
-1. Create a new project at [Supabase](https://supabase.com/dashboard).
-2. Open **SQL Editor → New query**.
-3. Copy and run `supabase/migrations/001_initial_schema.sql`.
-4. Open **Project Settings → API Keys** and copy the Project URL and the **Publishable key** (`sb_publishable_...`). Do not use a service-role/secret key in the browser.
-
-## 2. Create the admin account
-
-1. In Supabase, open **Authentication → Users** and create an admin user with an email and password. Keep public sign-ups disabled.
-2. Copy that user's UUID.
-3. In SQL Editor, run (replace the UUID):
-
-```sql
-insert into public.admin_users(user_id)
-values ('00000000-0000-0000-0000-000000000000');
-```
-
-Only user IDs in `admin_users` can add, update, or delete content. The browser key is publishable; RLS enforces these permissions in the database.
-
-## 3. Configure the app
-
-Copy `.env.example` to `.env.local` and fill in:
+In Vercel → Project → Settings → Environment Variables, add these for Production, Preview, and Development:
 
 ```env
-NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_YOUR_KEY
+DATABASE_URL=your-neon-pooled-connection-string
+ADMIN_EMAIL=your-admin-email
+ADMIN_PASSWORD=choose-a-long-unique-password
+SESSION_SECRET=at-least-32-random-characters
 ```
 
-Install and run locally:
+Use the connection string from the Neon dashboard's **Connect** panel. Prefer the pooled connection string for serverless hosting. Keep it server-side: do not prefix it with `NEXT_PUBLIC_`, put it in Git, or expose it to client components.
+
+Generate a separate session secret locally, for example with:
 
 ```bash
-npm install
-npm run dev
+node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"
 ```
 
-Open `http://localhost:3000`.
+Do not reuse your database password as the session secret. Never commit `.env.local` or any secret values.
 
-## 4. Deploy with GitHub + Vercel
+## 2. Database Initialization
 
-1. Create a new empty GitHub repository named `cyber-vocabulary`.
-2. Upload/push this project folder to the repository (do not upload `.env.local`).
-3. In Vercel, choose **Add New → Project**, import the GitHub repository, and deploy.
-4. In Vercel Project → **Settings → Environment Variables**, add the same two `NEXT_PUBLIC_...` values for Production, Preview, and Development.
-5. Redeploy after adding the environment variables.
-6. In Supabase → **Authentication → URL Configuration**, add your Vercel production URL to Site URL and Redirect URLs.
+No manual SQL step is required. The first request to either the homepage data API or the health endpoint runs idempotent schema initialization:
 
-The repository contains no Supabase secret or service-role key. The only browser credentials are the publishable URL/key, with RLS protecting writes.
+- Creates `categories` and `vocabulary` tables if they do not exist.
+- Creates indexes for category filtering and newest-first ordering.
+- Inserts the standard categories.
+- Adds 12 starter cybersecurity terms only when those normalized English terms do not already exist.
 
-## 5. Add vocabulary
+After deployment, open:
 
-Go to `/admin` and sign in with the allow-listed administrator account.
+`https://YOUR-DOMAIN/api/health`
+
+A successful response looks like:
+
+```json
+{
+  "status": "ok",
+  "database": "connected",
+  "vocabularyCount": 12
+}
+```
+
+If it returns 503, check that `DATABASE_URL` is set for the deployment environment and that the Neon database is active.
+
+## 3. Redeploy
+
+After adding or changing Environment Variables, trigger a new Vercel deployment so the server functions receive them. A push to the connected production branch also triggers a deployment when GitHub integration is enabled.
+
+## 4. Admin Dashboard
+
+Open `/admin` and sign in using `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
+
+The login API creates a 12-hour signed session cookie. The signing key is `SESSION_SECRET`. The database password and admin password are never sent back to the browser or stored in client-side JavaScript.
+
+## 5. Add Vocabulary
 
 Single entry fields:
 
@@ -83,15 +90,14 @@ Bulk pasted format (one term per line):
 ```text
 Threat | تهديد | Cybersecurity
 Vulnerability | ثغرة أمنية | Cybersecurity
-Incident Response | الاستجابة للحوادث | SOC | خطوات التعامل مع الحادث
+Incident Response | الاستجابة للحوادث | SOC
 ```
 
-CSV header names accepted include `term`/`english`/`word`, `translation`/`arabic`/`meaning`, `category`/`group`, `note`/`notes`, and `example`.
-
-Large imports are sent in batches of 250 records. Existing terms are ignored by the unique normalized English term key.
+CSV headers accepted include `term`/`english`/`word`, `translation`/`arabic`/`meaning`, `category`/`group`, `note`/`notes`, and `example`.
 
 ## Notes
 
-- The first SQL migration inserts 12 starter terms. You can edit or delete them from `/admin`.
-- Favorites are saved in the current browser only. Vocabulary itself is stored in Supabase and is shared across devices.
-- Speech quality depends on the English voices installed in the visitor's browser/operating system.
+- Vocabulary is shared across devices because it is stored in Neon.
+- Favorites and selected interface language are saved in the current browser.
+- Speech quality depends on English voices available in the visitor's browser/operating system.
+- Public visitors can read vocabulary. Write operations require a valid admin session.
