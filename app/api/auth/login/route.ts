@@ -20,7 +20,7 @@ export async function POST(request: NextRequest) {
   const email = String(body.email || "").trim().toLowerCase();
   const password = String(body.password || "");
   if (!constantTimeEqual(email, adminEmail.trim().toLowerCase()) || !constantTimeEqual(password, adminPassword)) {
-    return NextResponse.json({ error: "Email or password is incorrect." }, { status: 401 });
+    return NextResponse.json({ error: "Username or password is incorrect." }, { status: 401 });
   }
 
   try {
